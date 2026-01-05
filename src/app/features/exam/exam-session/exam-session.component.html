@@ -1,0 +1,113 @@
+<div class="exam-session-container">
+    @if (session()) {
+    <!-- Header Bar -->
+    <header class="exam-header">
+        <div class="header-left">
+            <span class="question-number">{{ getQuestionLabel() }}</span>
+        </div>
+
+        <div class="header-center">
+            <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="progress()"></div>
+            </div>
+        </div>
+
+        <div class="header-right">
+            @if (hasTimeLimit()) {
+            <div class="timer" [class.warning]="timeRemaining() < 300">
+                <span class="timer-icon">⏱️</span>
+                <span class="timer-value">{{ formattedTime() }}</span>
+            </div>
+            }
+            <button class="nav-toggle" (click)="toggleNavigator()">
+                <span>📋</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="exam-main">
+        <!-- Question Card -->
+        <div class="question-card">
+            @if (currentQuestion(); as q) {
+            <div class="question-header">
+                @if (q.questionType === 'MULTIPLE') {
+                <span class="question-type-badge">{{ getMultipleChoiceHint() }}</span>
+                }
+            </div>
+
+            <div class="question-text">
+                {{ getQuestionText() }}
+            </div>
+
+            <div class="options-list">
+                @for (option of q.options; track option.optionId) {
+                <button class="option-button" [class.selected]="isOptionSelected(option.optionId)"
+                    (click)="selectOption(option.optionId)">
+                    <span class="option-id">{{ option.optionId }}</span>
+                    <span class="option-text">{{ getOptionText(option.optionId) }}</span>
+                    @if (isOptionSelected(option.optionId)) {
+                    <span class="check-icon">✓</span>
+                    }
+                </button>
+                }
+            </div>
+            }
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <button class="action-btn secondary" [disabled]="currentQuestionIndex() === 0" (click)="previousQuestion()">
+                ← {{ currentLang === 'zh' ? '上一題' : 'Previous' }}
+            </button>
+
+            <button class="action-btn mark" [class.marked]="isMarked()" (click)="toggleMark()">
+                {{ isMarked() ? '🔖' : '📌' }} {{ getMarkLabel() }}
+            </button>
+
+            @if (currentQuestionIndex() < totalQuestions() - 1) { <button class="action-btn primary"
+                (click)="nextQuestion()">
+                {{ currentLang === 'zh' ? '下一題' : 'Next' }} →
+                </button>
+                } @else {
+                <button class="action-btn submit" [disabled]="isSubmitting()" (click)="submitExam()">
+                    @if (isSubmitting()) {
+                    <span class="loading-spinner"></span>
+                    }
+                    {{ getSubmitLabel() }}
+                </button>
+                }
+        </div>
+    </main>
+
+    <!-- Question Navigator Panel -->
+    @if (showNavigator()) {
+    <div class="navigator-overlay" (click)="toggleNavigator()"></div>
+    <aside class="navigator-panel">
+        <div class="navigator-header">
+            <h3>{{ getNavigatorTitle() }}</h3>
+            <button class="close-btn" (click)="toggleNavigator()">✕</button>
+        </div>
+        <div class="navigator-legend">
+            <span class="legend-item answered">● {{ currentLang === 'zh' ? '已作答' : 'Answered' }}</span>
+            <span class="legend-item marked">● {{ currentLang === 'zh' ? '已標記' : 'Marked' }}</span>
+            <span class="legend-item unanswered">● {{ currentLang === 'zh' ? '未作答' : 'Unanswered' }}</span>
+        </div>
+        <div class="navigator-grid">
+            @for (q of session()!.questions; track q.questionId; let i = $index) {
+            <button class="nav-item" [class.current]="i === currentQuestionIndex()"
+                [class.answered]="getQuestionStatus(i) === 'answered'"
+                [class.marked]="getQuestionStatus(i) === 'marked'" (click)="goToQuestion(i)">
+                {{ i + 1 }}
+            </button>
+            }
+        </div>
+    </aside>
+    }
+    } @else {
+    <!-- No Session - Redirect -->
+    <div class="no-session">
+        <p>{{ currentLang === 'zh' ? '沒有進行中的考試' : 'No active exam session' }}</p>
+    </div>
+    }
+</div>

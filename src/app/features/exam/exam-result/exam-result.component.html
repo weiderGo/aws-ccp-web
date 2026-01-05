@@ -1,0 +1,154 @@
+<div class="result-container">
+    @if (result(); as r) {
+    <div class="result-card">
+        <!-- Header -->
+        <div class="result-header" [class]="getScoreClass()">
+            <h1 class="result-title">{{ getResultTitle() }}</h1>
+            <div class="result-status">
+                {{ r.isPassed ? getPassedLabel() : getFailedLabel() }}
+            </div>
+        </div>
+
+        <!-- Score Display -->
+        <div class="score-section">
+            <div class="score-circle" [class]="getScoreClass()">
+                <span class="score-value">{{ r.score }}</span>
+                <span class="score-percent">%</span>
+            </div>
+            <div class="score-details">
+                <div class="detail-item">
+                    <span class="detail-label">{{ getPassingScoreLabel() }}</span>
+                    <span class="detail-value">{{ r.passingScore }}%</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">{{ getTimeSpentLabel() }}</span>
+                    <span class="detail-value">{{ formatTime(r.timeSpent) }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card correct">
+                <span class="stat-value">{{ r.correctCount }}</span>
+                <span class="stat-label">{{ getCorrectLabel() }}</span>
+            </div>
+            <div class="stat-card wrong">
+                <span class="stat-value">{{ r.wrongCount }}</span>
+                <span class="stat-label">{{ getWrongLabel() }}</span>
+            </div>
+            <div class="stat-card total">
+                <span class="stat-value">{{ r.totalQuestions }}</span>
+                <span class="stat-label">Total</span>
+            </div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div class="category-section">
+            <h2 class="section-title">{{ getCategoryBreakdownLabel() }}</h2>
+            <div class="category-list">
+                @for (cat of r.categoryScores; track cat.category) {
+                <div class="category-item">
+                    <div class="category-info">
+                        <span class="category-name">{{ getCategoryName(cat) }}</span>
+                        <span class="category-score">{{ cat.correct }}/{{ cat.total }}</span>
+                    </div>
+                    <div class="category-bar">
+                        <div class="category-fill" [style.width.%]="cat.score" [class.low]="cat.score < 50"
+                            [class.medium]="cat.score >= 50 && cat.score < 70" [class.high]="cat.score >= 70"></div>
+                    </div>
+                    <span class="category-percent">{{ cat.score }}%</span>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Review Toggle -->
+        <button class="review-toggle" (click)="toggleDetailedResults()">
+            {{ getReviewAnswersLabel() }}
+            <span class="toggle-icon">{{ showDetailedResults() ? '▲' : '▼' }}</span>
+        </button>
+
+        <!-- Detailed Results -->
+        @if (showDetailedResults()) {
+        <div class="detailed-results">
+            @for (qr of r.results; track qr.questionId; let i = $index) {
+            <div class="question-result" [class]="getQuestionResultClass(qr)"
+                [class.expanded]="selectedQuestionIndex() === i">
+                <button class="question-header" (click)="selectQuestion(i)">
+                    <span class="question-indicator">
+                        {{ qr.isCorrect ? '✓' : '✗' }}
+                    </span>
+                    <span class="question-label">{{ getQuestionLabel(i) }}</span>
+                    <span class="expand-icon">{{ selectedQuestionIndex() === i ? '−' : '+' }}</span>
+                </button>
+
+                @if (selectedQuestionIndex() === i) {
+                <div class="question-detail">
+                    <!-- Question Content -->
+                    <div class="question-content">
+                        <p class="question-text">{{ qr.question }}</p>
+                    </div>
+
+                    <!-- Options List -->
+                    <div class="options-list">
+                        @for (optKey of getOptionKeys(qr.options); track optKey) {
+                        <div class="option-item" [class.user-selected]="qr.userAnswer.includes(optKey)"
+                            [class.correct-answer]="qr.correctAnswer.includes(optKey)"
+                            [class.wrong-selected]="qr.userAnswer.includes(optKey) && !qr.correctAnswer.includes(optKey)">
+                            <span class="option-key">{{ optKey }}</span>
+                            <span class="option-text">{{ qr.options[optKey] }}</span>
+                            @if (qr.correctAnswer.includes(optKey)) {
+                            <span class="option-badge correct">✓</span>
+                            }
+                            @if (qr.userAnswer.includes(optKey) && !qr.correctAnswer.includes(optKey)) {
+                            <span class="option-badge wrong">✗</span>
+                            }
+                        </div>
+                        }
+                    </div>
+
+                    <!-- Answer Summary -->
+                    <div class="answer-summary">
+                        <div class="answer-row">
+                            <span class="answer-label">{{ getYourAnswerLabel() }}:</span>
+                            <span class="answer-value" [class.wrong]="!qr.isCorrect">
+                                {{ qr.userAnswer.join(', ') }}
+                            </span>
+                        </div>
+                        @if (!qr.isCorrect) {
+                        <div class="answer-row">
+                            <span class="answer-label">{{ getCorrectAnswerLabel() }}:</span>
+                            <span class="answer-value correct">{{ qr.correctAnswer.join(', ') }}</span>
+                        </div>
+                        }
+                    </div>
+
+                    <!-- Explanation -->
+                    <div class="explanation">
+                        <span class="explanation-label">{{ getExplanationLabel() }}:</span>
+                        <p class="explanation-text">
+                            {{ currentLang === 'zh' ? qr.explanation['zh-TW'] : qr.explanation.en }}
+                        </p>
+                    </div>
+                </div>
+                }
+            </div>
+            }
+        </div>
+        }
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="action-btn secondary" (click)="goToDashboard()">
+                {{ getDashboardLabel() }}
+            </button>
+            <button class="action-btn primary" (click)="retryExam()">
+                {{ getRetryLabel() }}
+            </button>
+        </div>
+    </div>
+    } @else {
+    <div class="loading">Loading...</div>
+    }
+</div>

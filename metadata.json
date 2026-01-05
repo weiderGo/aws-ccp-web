@@ -1,0 +1,5 @@
+{
+  "name": "AWS Cloud Practitioner Exam Simulator",
+  "description": "An AWS Certified Cloud Practitioner exam simulator with practice questions sourced from the Cloud Practitioner Essentials curriculum. Test your knowledge and prepare for the certification.",
+  "requestFramePermissions": []
+}

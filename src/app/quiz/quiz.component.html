@@ -1,0 +1,134 @@
+<div class="flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
+  <div class="w-full max-w-4xl mx-auto">
+    
+    <!-- Welcome Screen -->
+    @if (quizState() === 'welcome') {
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 sm:p-12 text-center transition-transform transform hover:scale-105 duration-300">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/9/93/Amazon_Web_Services_Logo.svg" alt="AWS Logo" class="w-24 h-auto mx-auto mb-6">
+        <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-2">{{ t().welcomeTitle }}</h1>
+        <h2 class="text-xl sm:text-2xl font-semibold text-orange-500 mb-6">{{ t().welcomeSubtitle }}</h2>
+        <p class="text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
+          {{ t().welcomeDescription }}
+        </p>
+        <button (click)="startQuiz()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg transition-all transform hover:translate-y-[-2px]">
+          {{ t().startQuiz }}
+        </button>
+      </div>
+    }
+
+    <!-- Quiz Screen -->
+    @if (quizState() === 'quiz') {
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 sm:p-8">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-xl font-bold text-gray-900 dark:text-white">{{ t().questionOf.replace('{current}', '' + (currentQuestionIndex() + 1)).replace('{total}', '' + questions().length) }}</h2>
+          <span class="text-sm font-medium text-orange-500">{{ t().awsCloudPractitioner }}</span>
+        </div>
+        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5 mb-6">
+          <div class="bg-green-500 h-2.5 rounded-full" [style.width.%]="progress()"></div>
+        </div>
+
+        @if (currentQuestion(); as question) {
+          <div class="mb-8">
+            <p class="text-lg sm:text-xl font-semibold text-gray-800 dark:text-gray-100 mb-6">{{ question.text }}</p>
+            <div class="space-y-4">
+              @for (option of question.options; track $index) {
+                @if (isAnswerSelected(question.id, $index)) {
+                  <div (click)="selectAnswer(question.id, $index)" class="flex items-center p-4 rounded-lg border-2 cursor-pointer transition-colors duration-200 border-orange-500 bg-orange-50 dark:bg-orange-900/30">
+                    <span class="w-6 h-6 rounded-full border-2 mr-4 flex-shrink-0 flex items-center justify-center border-orange-500 bg-orange-500">
+                      <svg class="w-3 h-3 text-white fill-current" viewBox="0 0 20 20"><path d="M0 11l2-2 5 5L18 3l2 2L7 18z"/></svg>
+                    </span>
+                    <span class="text-gray-700 dark:text-gray-300">{{ option }}</span>
+                  </div>
+                } @else {
+                  <div (click)="selectAnswer(question.id, $index)" class="flex items-center p-4 rounded-lg border-2 cursor-pointer transition-colors duration-200 border-gray-300 dark:border-gray-600 hover:border-orange-400 dark:hover:border-orange-500">
+                    <span class="w-6 h-6 rounded-full border-2 mr-4 flex-shrink-0 flex items-center justify-center border-gray-400 dark:border-gray-500"></span>
+                    <span class="text-gray-700 dark:text-gray-300">{{ option }}</span>
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        }
+
+        <div class="flex justify-between items-center mt-8">
+          <button (click)="previousQuestion()" class="bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-white font-bold py-2 px-6 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed" [disabled]="currentQuestionIndex() === 0">
+            {{ t().previousQuestion }}
+          </button>
+          @if (currentQuestionIndex() === questions().length - 1) {
+            <button (click)="submitQuiz()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded-lg shadow-md transition-transform transform hover:scale-105">
+              {{ t().submitQuiz }}
+            </button>
+          } @else {
+            <button (click)="nextQuestion()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-6 rounded-lg shadow-md transition-transform transform hover:scale-105">
+              {{ t().nextQuestion }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Results Screen -->
+    @if (quizState() === 'results') {
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 sm:p-12 text-center">
+        <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">{{ t().quizComplete }}</h2>
+        <p class="text-lg text-gray-600 dark:text-gray-300 mb-6">{{ t().yourScore }}</p>
+        <div class="relative w-48 h-48 sm:w-56 sm:h-56 mx-auto mb-6 flex items-center justify-center text-5xl sm:text-6xl font-bold" [class.text-green-500]="score() >= 70" [class.text-red-500]="score() < 70">
+          {{ score().toFixed(0) }}<span class="text-3xl">%</span>
+        </div>
+        @if (score() >= 70) {
+          <p class="text-xl font-semibold text-green-600 dark:text-green-400 mb-6">{{ t().congratsPass }}</p>
+        } @else {
+          <p class="text-xl font-semibold text-red-600 dark:text-red-400 mb-6">{{ t().tryAgainFail }}</p>
+        }
+        <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+          <button (click)="restartQuiz()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg transition-all">
+            {{ t().tryAgain }}
+          </button>
+          <button (click)="toggleReview()" class="bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-white font-bold py-3 px-8 rounded-full text-lg transition-all">
+            {{ isReviewing() ? t().hideReview : t().reviewAnswers }}
+          </button>
+        </div>
+        @if (isReviewing()) {
+          <div class="mt-12 text-left space-y-8">
+            @for (question of questions(); track question.id) {
+              @let userAnswer = userAnswers()[question.id];
+              <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
+                <p class="font-bold text-lg mb-4 text-gray-800 dark:text-gray-100">{{ $index + 1 }}. {{ question.text }}</p>
+                <div class="space-y-3">
+                  @for (option of question.options; track $index) {
+                    @let isUserChoice = userAnswer === $index;
+                    @let isCorrectAnswer = question.correctAnswerIndex === $index;
+                    @if (isCorrectAnswer) {
+                      <div class="flex items-start p-3 rounded-lg bg-green-100 dark:bg-green-900/30">
+                        <div class="mr-3 mt-1 flex-shrink-0">
+                          <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <p class="text-gray-700 dark:text-gray-300 font-semibold">{{ option }}</p>
+                      </div>
+                    } @else if (isUserChoice && !isCorrectAnswer) {
+                      <div class="flex items-start p-3 rounded-lg bg-red-100 dark:bg-red-900/30">
+                        <div class="mr-3 mt-1 flex-shrink-0">
+                          <svg class="w-5 h-5 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </div>
+                        <p class="text-gray-700 dark:text-gray-300 font-semibold">{{ option }}</p>
+                      </div>
+                    } @else {
+                      <div class="flex items-start p-3 rounded-lg">
+                        <div class="mr-3 mt-1 flex-shrink-0"><div class="w-5 h-5"></div></div>
+                        <p class="text-gray-700 dark:text-gray-300">{{ option }}</p>
+                      </div>
+                    }
+                  }
+                </div>
+                <div class="mt-4 p-4 bg-gray-100 dark:bg-gray-700/50 rounded-lg">
+                  <p class="font-semibold text-gray-800 dark:text-gray-200">{{ t().explanation }}</p>
+                  <p class="text-gray-600 dark:text-gray-400">{{ question.explanation }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,60 @@
+<div class="exam-config-container">
+  <div class="exam-config-card">
+    <h1 class="title">{{ getTitleLabel() }}</h1>
+
+    <!-- Exam Mode Selection -->
+    <div class="mode-grid">
+      @for (modeOption of examModes; track modeOption.mode) {
+        <button 
+          class="mode-card"
+          [class.selected]="selectedMode() === modeOption.mode"
+          (click)="selectMode(modeOption.mode)"
+        >
+          <span class="mode-icon">{{ modeOption.icon }}</span>
+          <span class="mode-label">{{ getModeLabel(modeOption) }}</span>
+          <span class="mode-description">{{ getModeDescription(modeOption) }}</span>
+        </button>
+      }
+    </div>
+
+    <!-- Question Count Selection (Practice Mode Only) -->
+    @if (showQuestionCountSelector) {
+      <div class="question-count-section">
+        <h2 class="section-title">{{ getQuestionCountTitle() }}</h2>
+        <div class="count-grid">
+          @for (countOption of questionCounts; track countOption.count) {
+            <button
+              class="count-card"
+              [class.selected]="selectedQuestionCount() === countOption.count"
+              (click)="selectQuestionCount(countOption.count)"
+            >
+              <span class="count-number">{{ countOption.count }}</span>
+              <span class="count-label">{{ getCountLabel(countOption) }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+      <div class="error-message">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <!-- Start Button -->
+    <button 
+      class="start-button"
+      [disabled]="isLoading()"
+      (click)="startExam()"
+    >
+      @if (isLoading()) {
+        <span class="loading-spinner"></span>
+        {{ getLoadingLabel() }}
+      } @else {
+        {{ getStartButtonLabel() }}
+      }
+    </button>
+  </div>
+</div>
